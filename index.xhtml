@@ -1,0 +1,418 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ru" lang="ru">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Элегантный плеер YouTube</title>
+    <style type="text/css">
+        /* ----- Общие стили ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b0e1a 0%, #1a1f2f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 20px;
+            margin: 0;
+        }
+
+        /* ----- Карточка плеера ----- */
+        .player-card {
+            background: rgba(22, 28, 46, 0.75);
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            border-radius: 48px;
+            padding: 32px 32px 40px;
+            max-width: 880px;
+            width: 100%;
+            box-shadow: 
+                0 30px 60px -20px rgba(0, 0, 0, 0.8),
+                0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+                0 0 40px rgba(0, 20, 80, 0.3);
+            transition: transform 0.25s ease, box-shadow 0.3s ease;
+        }
+
+        .player-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                0 40px 80px -20px #000000dd,
+                0 0 0 1px rgba(255, 215, 120, 0.08) inset,
+                0 0 60px rgba(70, 100, 200, 0.15);
+        }
+
+        /* ----- Заголовок ----- */
+        .player-header {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 24px;
+            padding-left: 8px;
+        }
+
+        .player-header .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ff0033;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            box-shadow: 0 8px 16px -6px #ff003366;
+        }
+
+        .player-header .logo svg {
+            display: block;
+            width: 28px;
+            height: 28px;
+            fill: white;
+        }
+
+        .player-header h1 {
+            color: #f0f3fa;
+            font-weight: 400;
+            font-size: 1.7rem;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        .player-header h1 span {
+            font-weight: 600;
+            background: linear-gradient(135deg, #f9d976, #f39c6d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ----- Контейнер плеера (16:9) ----- */
+        .player-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 28px;
+            overflow: hidden;
+            background: #0a0c14;
+            box-shadow: 
+                0 12px 30px -8px #000000aa,
+                0 0 0 1px rgba(255, 255, 255, 0.06) inset;
+        }
+
+        .player-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        /* ----- Блок ввода ссылки ----- */
+        .input-section {
+            margin-top: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px 12px;
+            background: rgba(12, 16, 28, 0.6);
+            border-radius: 60px;
+            padding: 6px 6px 6px 24px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: border 0.2s, box-shadow 0.2s;
+        }
+
+        .input-section:focus-within {
+            border-color: rgba(255, 200, 100, 0.3);
+            box-shadow: 0 0 0 3px rgba(255, 200, 100, 0.08);
+        }
+
+        .input-section label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #b2bcdd;
+            font-size: 0.9rem;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .input-section label svg {
+            width: 20px;
+            height: 20px;
+            fill: #b2bcdd;
+            opacity: 0.7;
+        }
+
+        .input-section input {
+            flex: 1 1 200px;
+            background: transparent;
+            border: none;
+            padding: 12px 6px;
+            font-size: 1rem;
+            color: #eef3ff;
+            outline: none;
+            min-width: 140px;
+            font-family: inherit;
+        }
+
+        .input-section input::placeholder {
+            color: #6a7499;
+            font-weight: 300;
+            letter-spacing: 0.2px;
+        }
+
+        .input-section button {
+            background: linear-gradient(135deg, #f5b06b, #f27b4b);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #0b0e1a;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 18px -6px #f27b4b99;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+
+        .input-section button:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #fcc084, #f58a5a);
+            box-shadow: 0 8px 24px -4px #f27b4bcc;
+        }
+
+        .input-section button:active {
+            transform: scale(0.96);
+        }
+
+        .input-section button svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* ----- Текст подсказки ----- */
+        .hint {
+            margin-top: 18px;
+            text-align: center;
+            color: #6f7aa3;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            font-weight: 300;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .hint:hover {
+            opacity: 1;
+        }
+
+        .hint code {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 4px 12px;
+            border-radius: 30px;
+            color: #bcc6ec;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        /* ----- Адаптивность ----- */
+        @media (max-width: 600px) {
+            .player-card {
+                padding: 20px 16px 28px;
+                border-radius: 32px;
+            }
+            .player-header h1 {
+                font-size: 1.3rem;
+            }
+            .input-section {
+                padding: 6px 6px 6px 16px;
+                border-radius: 40px;
+            }
+            .input-section input {
+                padding: 10px 4px;
+                font-size: 0.95rem;
+                min-width: 100px;
+            }
+            .input-section button {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            .player-header .logo {
+                width: 38px;
+                height: 38px;
+            }
+            .player-header .logo svg {
+                width: 22px;
+                height: 22px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .input-section {
+                flex-direction: column;
+                align-items: stretch;
+                background: transparent;
+                padding: 0;
+                border: none;
+                gap: 12px;
+            }
+            .input-section label {
+                padding-left: 6px;
+            }
+            .input-section input {
+                background: rgba(12, 16, 28, 0.6);
+                padding: 14px 18px;
+                border-radius: 40px;
+                border: 1px solid rgba(255, 255, 255, 0.04);
+            }
+            .input-section button {
+                justify-content: center;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="player-card">
+        <!-- Шапка -->
+        <div class="player-header">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                </svg>
+            </div>
+            <h1><span>YouTube</span> Player</h1>
+        </div>
+
+        <!-- Плеер -->
+        <div class="player-wrapper">
+            <iframe 
+                id="youtubePlayer"
+                src="https://www.youtube.com/embed/0Xz1QAywzd0"
+                allowfullscreen="allowfullscreen"
+                title="YouTube видео"
+            ></iframe>
+        </div>
+
+        <!-- Форма ввода ссылки -->
+        <div class="input-section">
+            <label for="videoUrl">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                Ссылка
+            </label>
+            <input 
+                type="text" 
+                id="videoUrl" 
+                placeholder="https://youtube.com/watch?v=..." 
+                value="https://youtu.be/0Xz1QAywzd0"
+            />
+            <button id="loadBtn">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M8 5v14l11-7L8 5z"/>
+                </svg>
+                Загрузить
+            </button>
+        </div>
+
+        <div class="hint">
+            <code>&#128279; вставьте ссылку YouTube</code>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+    //<![CDATA[
+    (function() {
+        "use strict";
+
+        var playerFrame = document.getElementById('youtubePlayer');
+        var inputField = document.getElementById('videoUrl');
+        var loadButton = document.getElementById('loadBtn');
+
+        function extractVideoId(url) {
+            if (!url) return null;
+            var trimmed = url.trim();
+            
+            // Если это уже embed URL
+            var embedMatch = trimmed.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+            if (embedMatch) return embedMatch[1];
+            
+            // Удаляем все параметры после ?
+            var cleanUrl = trimmed.split('?')[0];
+            
+            var patterns = [
+                /youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/,
+                /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/,
+                /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+                /youtube\.com\/v\/([a-zA-Z0-9_-]{11})/
+            ];
+            
+            // Проверяем очищенный URL (без параметров)
+            for (var j = 0; j < patterns.length; j++) {
+                var match2 = cleanUrl.match(patterns[j]);
+                if (match2) return match2[1];
+            }
+            
+            // Если ссылка уже содержит только ID
+            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+                return trimmed;
+            }
+            
+            return null;
+        }
+
+        function loadVideo() {
+            var rawUrl = inputField.value;
+            var videoId = extractVideoId(rawUrl);
+
+            if (!videoId) {
+                alert('Не удалось распознать ссылку YouTube.\nПопробуйте ссылку вида:\nhttps://youtu.be/XXXXXX');
+                return;
+            }
+
+            // Простой embed URL без параметров
+            playerFrame.src = 'https://www.youtube.com/embed/' + videoId;
+        }
+
+        loadButton.addEventListener('click', loadVideo);
+
+        inputField.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                loadVideo();
+            }
+        });
+
+        // Загружаем видео при старте
+        window.addEventListener('load', function() {
+            var initial = inputField.value;
+            if (initial) {
+                var id = extractVideoId(initial);
+                if (id) {
+                    playerFrame.src = 'https://www.youtube.com/embed/' + id;
+                }
+            }
+        });
+
+    })();
+    //]]>
+    </script>
+</body>
+</html>
